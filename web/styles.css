@@ -368,6 +368,7 @@ code, .mono {
 }
 
 .panel {
+  min-width: 0;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -477,9 +478,9 @@ select {
 /* Progress / Bar meters */
 .meter-row {
   display: grid;
-  grid-template-columns: 110px 1fr 64px;
+  grid-template-columns: 76px minmax(75px, 1fr) 148px;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   font-size: 0.8rem;
 }
 

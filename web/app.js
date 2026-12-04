@@ -1102,7 +1102,7 @@
       const w = container.clientWidth || 720;
       const h = container.clientHeight || 470;
       const camera = new THREE.PerspectiveCamera(40, w / h, 1, 2500);
-      camera.position.set(220, 210, 230);
+      camera.position.set(280, 245, 290);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(w, h);
@@ -1110,7 +1110,7 @@
       container.insertBefore(renderer.domElement, container.firstChild);
 
       const controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(0, 88, 0);
+      controls.target.set(0, 102, 0);
       controls.enableDamping = true;
 
       // Studio lighting
@@ -1215,11 +1215,11 @@
       document.querySelectorAll("[data-cad-cam]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const v = btn.getAttribute("data-cad-cam");
-          controls.target.set(0, 88, 0);
-          if (v === "iso") camera.position.set(220, 210, 230);
-          else if (v === "top") camera.position.set(0, 360, 1);
-          else if (v === "front") camera.position.set(0, 95, -310);
-          else if (v === "side") camera.position.set(310, 95, 0);
+          controls.target.set(0, 102, 0);
+          if (v === "iso") camera.position.set(280, 245, 290);
+          else if (v === "top") camera.position.set(0, 420, 1);
+          else if (v === "front") camera.position.set(0, 105, -390);
+          else if (v === "side") camera.position.set(390, 105, 0);
           controls.update();
         });
       });
