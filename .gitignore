@@ -1,0 +1,16 @@
+# Local Python & PlatformIO toolchains
+.venv/
+.pio_core/
+firmware/.pio/
+__pycache__/
+*.pyc
+*.pyo
+
+# Bundled archive (individual docs/renders/STEP/STL are tracked directly)
+submission/
+submission.zip
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp

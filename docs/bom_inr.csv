@@ -1,0 +1,21 @@
+Item,Category,Specification,Qty,Unit_Price_INR,Subtotal_INR,Suggested_India_Source,Notes
+1,Compute,ESP32-WROOM-32 DevKit (30/38-pin),1,360,360,Robu.in / ElectronicsComp,Must be WROOM-32 (not WROVER) so GPIO16/17 are free
+2,Drive Motors,N20 6V 300 RPM Micro Metal Gear Motor w/ Encoder,3,600,1800,Robu.in / Zbotic,Includes 6-pin encoder harness (power encoder from 3V3)
+3,Wheels,48 mm Double-Row Plastic Omni Wheel (3mm D-shaft hub),3,380,1140,Robu.in / Evelta,Fits 3mm N20 D-shaft directly
+4,Kicker Motor,N20 6V 150:1 High-Torque Micro Metal Gear Motor,1,320,320,Robu.in / Robocraze,No encoder needed; ~150 RPM >=1.3-2.0 kg.cm stall
+5,Motor Drivers,TB6612FNG Dual Motor Driver Breakout Module,2,190,380,Robu.in / StemVolt,1.2A cont / 3.2A peak per channel; verify no <47k PD on PWMB
+6,Battery,2S 7.4V 1000mAh 25C LiPo Pack (JST/XT30),1,1099,1099,Robu.in,Compact pack <= 72x36x20 mm
+7,Power Protection,5A Automotive Mini Blade Fuse + Inline Holder,1,45,45,Local electronics / Robu.in,Primary overcurrent protection
+8,Power Switch,SPST Panel-Mount Toggle/Rocker Switch (>=6A),1,35,35,ElectronicsComp,Mounted at rear-right shell access slot
+9,Buck Converter,MP1584 / LM2596 5V 3A Step-Down Module,1,65,65,ElectronicsComp,Set output to 5.00V before connecting ESP32/OpenMV
+10,IMU Sensor,MPU6050 GY-521 6-Axis Breakout,1,150,150,ElectronicsComp / Robu.in,Power from 3V3; mount flat at robot center
+11,Ball Sensor,IR Break-Beam Sensor Pair (3mm or 5mm),1,140,140,Robu.in / Evelta,Verify open-collector 3.3V-safe output on GPIO32
+12,Cam Home Switch,KW11-3Z Snap-Action Microswitch w/ Lever,1,25,25,Robu.in,Cam armed-dwell feedback on GPIO17
+13,Kicker Spring,SS304 Compression Spring (k~3.2 N/mm OD10-12mm L32mm),1,60,60,IndiaMART / local spring shop,12 mm usable compression travel
+14,Passives,470uF 16V Elec Cap (1) + 100nF Ceramic (5) + 10k/47k/100k Resistors (1 set),1,60,60,ElectronicsComp,Bulk VM cap + motor suppression + pull-ups + VBAT divider
+15,Fasteners & Hardware,M3x120mm Threaded Rods / Standoffs + M3 Nuts + 4mm Striker Rod + TPU Damper Pad,1,180,180,Local hardware / Robu.in,4 structural corner pillars + striker guide
+16,3D Printing Filament,PETG Matte Black/Charcoal (~210g) + White PLA (~6g top disc),1,280,280,Wol3D / Numakers India,Proportional filament cost (~Rs 1250/kg)
+17,Wiring & Connectors,22 AWG Silicone Wire + Female Dupont Jumpers + Perfboard/Header,1,150,150,ElectronicsComp,Color-coded; wrap/route inside shell
+18,Vision Camera (Base),OpenMV Cam H7 (or H7 Plus),1,6800,6800,Robu.in / OpenMV Authorized,Main cost driver; see note below for budget alternatives
+TOTAL_WITH_OPENMV,,,,,,13149,"Total per robot ~INR 13,149 (excluding OpenMV: ~INR 6,349)"
+NOTE_BUDGET_CAMERA,Vision Alternative,ESP32-S3-CAM / OpenMV M7 / Pixy2 UART (if team owns cam),0,0,0,Note,"If OpenMV is reused from lab inventory, incremental robot build cost is ~INR 6,349"

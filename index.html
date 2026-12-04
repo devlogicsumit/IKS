@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sutradhara-Bot — Interactive Simulation & Digital Twin</title>
+  <link rel="stylesheet" href="./web/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">SB</div>
+        <div>Sutradhara-Bot <span style="color:var(--text-muted);font-weight:400;font-size:0.86rem;">| Digital Twin &amp; Simulation Lab</span></div>
+      </div>
+      <nav class="nav-links">
+        <a href="#kicker">Yantra Kicker</a>
+        <a href="#omni">Omni Kinematics</a>
+        <a href="#vyuha">Vyūha Swarm</a>
+        <a href="#cad3d">3D CAD</a>
+        <a href="#electronics">Electronics</a>
+        <a href="#iks">IKS &amp; Matrix</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow">RoboCupJunior Soccer Vision &middot; Samarāṅgaṇasūtradhāra Ch. 31</div>
+        <h1>Interactive Simulation of <span>Sutradhara-Bot</span></h1>
+        <p class="lead">
+          An open, 3D-printable mini autonomous soccer robot combining a constant-torque snail-cam
+          <em>yantra</em> spring kicker, 3-wheel 60&deg;/180&deg;/300&deg; holonomic omni-drive,
+          ESP-NOW <em>Vyūha</em> multi-robot coordination, and an audited ESP32-WROOM-32 hardware stack.
+        </p>
+        <div class="hero-actions">
+          <a href="#kicker" class="btn btn-primary">Simulate Kicker Yantra</a>
+          <a href="#vyuha" class="btn btn-cyan">Run Vyūha Match Sim</a>
+          <a href="#cad3d" class="btn">Inspect 3D STL Assembly</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="./cad/renders/isometric.png" alt="Sutradhara-Bot 3D CadQuery Isometric View" />
+        <div class="hero-visual-caption">
+          <span>CadQuery B-Rep Assembly (Translucent Ø170 mm PETG Shell)</span>
+          <span class="pill ok">0.000 mm&sup3; Interference</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified KPIs -->
+    <section class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">Envelope</div>
+        <div class="kpi-val">&Oslash;170.88 &times; 151 mm</div>
+        <div class="kpi-sub">Rule: &le;175 mm dia, &lt;175 mm H</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ball Capture Depth</div>
+        <div class="kpi-val">13.00 mm</div>
+        <div class="kpi-sub">Rule max &le;15 mm (&Oslash;42 mm ball)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Kicker Launch Speed</div>
+        <div class="kpi-val">2.48 m/s</div>
+        <div class="kpi-sub">0.2304 J @ 3.2 N/mm, 12 mm</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cam Torque Margin</div>
+        <div class="kpi-val">2.09&times;&ndash;3.86&times;</div>
+        <div class="kpi-sub">Peak 60.97 N&middot;mm vs 150:1 N20</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Estimated Mass</div>
+        <div class="kpi-val">470.6 g</div>
+        <div class="kpi-sub">202.6 g PETG + 268.0 g HW</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">1-Bot BOM Cost</div>
+        <div class="kpi-val">&#8377;13,149</div>
+        <div class="kpi-sub">&#8377;6,349 excl. OpenMV Cam</div>
+      </div>
+    </section>
+
+    <!-- 1. KICKER DIGITAL TWIN -->
+    <section id="kicker" class="lab-section">
+      <div class="sec-header">
+        <div>
+          <h2>1. Constant-Torque <em>Yantra</em> Kicker Simulation</h2>
+          <p>
+            Exact kinematic solver from <code>sim/kicker_kinematics.py</code>: a snail cam shaped for
+            constant charging torque drives a pivoted rocker, twin 21 mm couplers, and a 12 mm
+            linear striker with zero dead points and 0 mA armed holding current on <code>KW11</code>.
+          </p>
+        </div>
+        <span id="rd-kick-phase" class="pill ok">KW11 ARMED DWELL (0 mA)</span>
+      </div>
+
+      <div class="sim-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Live Y-Z Planar Linkage &amp; Ball Impulse</span>
+            <div class="controls-row">
+              <button id="kicker-fire-btn" class="btn btn-primary">Fire Shot &amp; Rearm</button>
+              <button id="kicker-play-btn" class="btn">Play Continuous</button>
+            </div>
+          </div>
+          <canvas id="kicker-mech-canvas" class="sim-canvas" width="720" height="360"></canvas>
+          <div class="control-group">
+            <label>
+              <span>Cam Angle &theta; (0&deg; relaxed &rarr; 45&deg; ramp &rarr; 295&ndash;315&deg; armed dwell &rarr; 315&deg; drop)</span>
+              <span id="kicker-theta-val" class="val">305.0&deg;</span>
+            </label>
+            <input id="kicker-theta-slider" type="range" min="0" max="359" step="0.5" value="305" />
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Cycle Telemetry &amp; Motor Margin</span>
+            <select id="kicker-motor-select" aria-label="150:1 N20 Motor Variant"></select>
+          </div>
+          <canvas id="kicker-plot-canvas" class="sim-canvas" width="480" height="215"></canvas>
+          <div class="telemetry-grid">
+            <div class="t-box">
+              <div class="t-k">Cam Shaft Torque</div>
+              <div id="rd-kick-torque" class="t-v">0.0 N&middot;mm</div>
+            </div>
+            <div class="t-box">
+              <div class="t-k">Peak Safety Margin</div>
+              <div id="rd-kick-margin" class="t-v">2.09&times;</div>
+            </div>
+            <div class="t-box">
+              <div class="t-k">Striker Retraction</div>
+              <div id="rd-kick-stroke" class="t-v">12.00 / 12.0 mm</div>
+            </div>
+            <div class="t-box">
+              <div class="t-k">Pressure &amp; Trans. Angles</div>
+              <div id="rd-kick-angles" class="t-v">&phi; 0.0&deg; | &mu; 85.0&deg;</div>
+            </div>
+            <div class="t-box">
+              <div class="t-k">Est. Ball Exit Velocity</div>
+              <div id="rd-kick-speed" class="t-v">2.48 m/s</div>
+            </div>
+            <div class="t-box">
+              <div class="t-k">Stored Spring Energy</div>
+              <div class="t-v">0.2304 J (38.4 N)</div>
+            </div>
+          </div>
+          <button class="btn" data-toggle-pair="kicker-static-media">Toggle Generated GIF &amp; Analysis Plot</button>
+        </div>
+      </div>
+
+      <div id="kicker-static-media" class="render-tabs hidden" style="margin-top:0.9rem;">
+        <figure class="render-thumb">
+          <img src="./cad/renders/kicker_animation.gif" alt="Kicker Y-Z Mechanism GIF" />
+          <figcaption>Exported <code>cad/renders/kicker_animation.gif</code></figcaption>
+        </figure>
+        <figure class="render-thumb">
+          <img src="./sim/outputs/kicker_cycle_analysis.png" alt="Kicker Cycle Analysis Plots" />
+          <figcaption>Exported <code>sim/outputs/kicker_cycle_analysis.png</code></figcaption>
+        </figure>
+      </div>
+
+      <div class="card-3">
+        <div class="mini-card winner">
+          <h3>Constant-Torque Snail Cam + Rocker (Selected)</h3>
+          <ul>
+            <li>Torque capped at <strong>60.97 N&middot;mm</strong> (&ge;2.09&times; margin)</li>
+            <li>22.03&deg; max pressure angle &amp; 84.99&deg; min coupler transmission</li>
+            <li>0 mA armed hold on 295&ndash;315&deg; dwell; ~15&ndash;20 ms step release</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>Direct Slider-Crank (Rejected)</h3>
+          <ul>
+            <li>150:1 N20 crank tip speed (~0.09 m/s) cannot launch ball at 2 m/s</li>
+            <li>Reversing reaction shocks back into delicate micro-metal gears</li>
+            <li>TDC / BDC dead points lock linkage velocity near stroke ends</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>Hobby Servo Flick (Rejected)</h3>
+          <ul>
+            <li>Insufficient tip velocity (&lt;0.8 m/s) for a 45.9 g golf ball</li>
+            <li>Sweeping arm imparts off-axis spin and risks ball trapping</li>
+            <li>Stall current spikes &gt;2 A stress the 5 V buck rail</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 3-WHEEL OMNI KINEMATICS -->
+    <section id="omni" class="lab-section">
+      <div class="sec-header">
+        <div>
+          <h2>2. 3-Wheel Holonomic Omni-Drive Kinematics</h2>
+          <p>
+            Interactive inverse kinematics matching <code>firmware/src/kinematics.cpp</code> for 48 mm
+            double-row omni wheels mounted radially at 60&deg;, 180&deg;, and 300&deg; (<code>R = 69 mm</code>),
+            enforcing the 70% PWM motor safety cap (6 V motors on 8.4 V 2S LiPo).
+          </p>
+        </div>
+        <span class="pill ok">20 kHz PWM &middot; 70% Duty Cap</span>
+      </div>
+
+      <div class="sim-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Arena Heading &amp; Per-Wheel Tangent Vectors</span>
+            <div class="controls-row">
+              <button class="btn" data-omni-preset="fwd">+Vy Forward</button>
+              <button class="btn" data-omni-preset="strafe">+Vx Strafe</button>
+              <button class="btn" data-omni-preset="spin">Spin CW</button>
+              <button class="btn" data-omni-preset="orbit">Orbit Ball</button>
+              <button class="btn" data-omni-preset="stop">Stop</button>
+              <button id="omni-reset-btn" class="btn">Reset Pose</button>
+            </div>
+          </div>
+          <canvas id="omni-canvas" class="sim-canvas" width="680" height="340"></canvas>
+        </div>
+
+        <div class="panel">
+          <span class="panel-title">Velocity Command &amp; Wheel Saturation</span>
+          <div class="control-group">
+            <label><span>Strafe Velocity V<sub>x</sub> (+Right)</span><span id="omni-vx-val" class="val">0.00 m/s</span></label>
+            <input id="omni-vx" type="range" min="-0.75" max="0.75" step="0.01" value="0.0" />
+          </div>
+          <div class="control-group">
+            <label><span>Forward Velocity V<sub>y</sub> (+Kicker Front)</span><span id="omni-vy-val" class="val">0.45 m/s</span></label>
+            <input id="omni-vy" type="range" min="-0.75" max="0.75" step="0.01" value="0.45" />
+          </div>
+          <div class="control-group">
+            <label><span>Angular Velocity &omega; (+CW Yaw)</span><span id="omni-omega-val" class="val">0.0 rad/s</span></label>
+            <input id="omni-omega" type="range" min="-6.0" max="6.0" step="0.1" value="0.0" />
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.55rem;margin-top:0.25rem;">
+            <div class="meter-row">
+              <span>M1 (60&deg;)</span>
+              <div class="meter-track"><div id="m1-bar" class="meter-fill"></div></div>
+              <span id="m1-rad" class="mono" style="font-size:0.74rem;text-align:right;white-space:nowrap;">0</span>
+            </div>
+            <div class="meter-row">
+              <span>M2 (180&deg;)</span>
+              <div class="meter-track"><div id="m2-bar" class="meter-fill"></div></div>
+              <span id="m2-rad" class="mono" style="font-size:0.74rem;text-align:right;white-space:nowrap;">0</span>
+            </div>
+            <div class="meter-row">
+              <span>M3 (300&deg;)</span>
+              <div class="meter-track"><div id="m3-bar" class="meter-fill"></div></div>
+              <span id="m3-rad" class="mono" style="font-size:0.74rem;text-align:right;white-space:nowrap;">0</span>
+            </div>
+          </div>
+
+          <div class="t-box" style="margin-top:auto;">
+            <div class="t-k">Inverse Matrix (firmware/src/kinematics.cpp)</div>
+            <div class="mono" style="font-size:0.74rem;color:var(--text-muted);margin-top:0.25rem;">
+              v<sub>M1</sub> = &nbsp;0.500&middot;V<sub>x</sub> &minus; 0.866&middot;V<sub>y</sub> + R&middot;&omega;<br/>
+              v<sub>M2</sub> = &minus;1.000&middot;V<sub>x</sub> + 0.000&middot;V<sub>y</sub> + R&middot;&omega;<br/>
+              v<sub>M3</sub> = &nbsp;0.500&middot;V<sub>x</sub> + 0.866&middot;V<sub>y</sub> + R&middot;&omega;
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VYUHA SWARM SIMULATOR -->
+    <section id="vyuha" class="lab-section">
+      <div class="sec-header">
+        <div>
+          <h2>3. Multi-Robot <em>Vyūha</em> Coordination &amp; Fault-Tolerance</h2>
+          <p>
+            Browser port of <code>sim/vyuha_sim.py</code> on a 182 &times; 243 cm field. Watch the
+            20-second scripted fault sequence or switch to <strong>Interactive Ball Drag</strong> and
+            inject 2-robot / lost-comms faults manually.
+          </p>
+        </div>
+        <span id="rd-vyuha-mode" class="pill ok">SCRIPT t=0.0s</span>
+      </div>
+
+      <div class="sim-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Live 2D Field State Machine (Drag Ball Anytime)</span>
+            <button id="vyuha-reset-btn" class="btn">Restart 20 s Demo</button>
+          </div>
+          <canvas id="vyuha-canvas" class="sim-canvas" width="540" height="440" style="cursor:grab;"></canvas>
+        </div>
+
+        <div class="panel">
+          <span class="panel-title">Formation &amp; Fault Controls</span>
+          <div class="controls-row">
+            <button id="vyuha-auto-btn" class="btn btn-cyan active">Scripted Match: ON</button>
+            <button id="vyuha-r3-btn" class="btn">Robot 3: ONLINE</button>
+            <button id="vyuha-comms-btn" class="btn">ESP-NOW Comms: OK</button>
+          </div>
+          <div class="control-group">
+            <label><span>Formation Arbitration</span></label>
+            <select id="vyuha-form-select">
+              <option value="auto">Auto Hysteresis (ball_y &plusmn;25 cm / 1.2 s)</option>
+              <option value="0">Force GARUDA (Wide Attack)</option>
+              <option value="1">Force KŪRMA (Compact Defense)</option>
+              <option value="2">Force CHAKRA (Rotating Roles)</option>
+            </select>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="t-box" style="grid-column:span 2;">
+              <div class="t-k">Active Formation</div>
+              <div id="rd-vyuha-form" class="t-v" style="color:var(--amber);">CHAKRA (Rotating)</div>
+            </div>
+            <div class="t-box">
+              <div class="t-k">Robot 1</div>
+              <div id="rd-r1-role" class="t-v" style="font-size:0.86rem;">R1: Yoddha</div>
+            </div>
+            <div class="t-box">
+              <div class="t-k">Robot 2</div>
+              <div id="rd-r2-role" class="t-v" style="font-size:0.86rem;">R2: Rakshaka</div>
+            </div>
+            <div class="t-box" style="grid-column:span 2;">
+              <div class="t-k">Robot 3</div>
+              <div id="rd-r3-role" class="t-v" style="font-size:0.86rem;">R3: Sutradhara</div>
+            </div>
+          </div>
+
+          <div class="t-box">
+            <div class="t-k">Hysteresis &amp; Failsafe Rules (firmware/src/vyuha.cpp)</div>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">
+              <strong>Garuda:</strong> ball_y &gt; +50 cm &middot; <strong>Kūrma:</strong> ball_y &lt; &minus;45 cm &middot;
+              <strong>Chakra:</strong> 3.5 s rotating striker bias &middot; <strong>2-Bot Fallback:</strong> drops
+              Sutradhara cleanly &middot; <strong>Lost Comms (&gt;600 ms):</strong> safe independent Kūrma defense.
+            </p>
+          </div>
+
+          <button class="btn" data-toggle-pair="vyuha-static-media">Toggle Exported Match GIF &amp; Timeline</button>
+        </div>
+      </div>
+
+      <div id="vyuha-static-media" class="render-tabs hidden" style="margin-top:0.9rem;">
+        <figure class="render-thumb">
+          <img src="./sim/outputs/vyuha_match_sim.gif" alt="Vyuha Match Simulation GIF" />
+          <figcaption>Exported <code>sim/outputs/vyuha_match_sim.gif</code></figcaption>
+        </figure>
+        <figure class="render-thumb">
+          <img src="./sim/outputs/vyuha_formations_trajectories.png" alt="Vyuha Formations" />
+          <figcaption>Exported <code>sim/outputs/vyuha_formations_trajectories.png</code></figcaption>
+        </figure>
+        <figure class="render-thumb">
+          <img src="./sim/outputs/vyuha_state_timeline.png" alt="Vyuha State Timeline" />
+          <figcaption>Exported <code>sim/outputs/vyuha_state_timeline.png</code></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE 3D CAD ASSEMBLY -->
+    <section id="cad3d" class="lab-section">
+      <div class="sec-header">
+        <div>
+          <h2>4. Parametric 3D CAD Assembly Explorer (CadQuery &rarr; STL)</h2>
+          <p>
+            Orbit, zoom, toggle X-ray outer shell visibility, and scrub the vertical Z-stack exploded
+            view across all 16 printable parts (verified 220 &times; 220 mm print bed compatible).
+          </p>
+        </div>
+        <div class="subtabs">
+          <button id="cad-tab-3d" class="subtab-btn active">Interactive 3D STL</button>
+          <button id="cad-tab-renders" class="subtab-btn">Orthographic Renders</button>
+        </div>
+      </div>
+
+      <div id="cad-view-3d" class="panel">
+        <div class="panel-head">
+          <div class="controls-row">
+            <button id="cad-shell-btn" class="btn">Shell: X-Ray (42%)</button>
+            <button class="btn" data-cad-cam="iso">Iso</button>
+            <button class="btn" data-cad-cam="top">Top</button>
+            <button class="btn" data-cad-cam="front">Front</button>
+            <button class="btn" data-cad-cam="side">Side</button>
+          </div>
+          <a href="./cad/step/full_assembly.step" class="btn btn-cyan" download>Download full_assembly.step</a>
+        </div>
+
+        <div id="cad-3d-container" class="cad-viewport">
+          <div id="cad-load-status" class="cad-loading">Initializing 3D Viewport...</div>
+          <div class="cad-overlay-msg">Drag: Orbit &middot; Scroll: Zoom &middot; Right-drag: Pan</div>
+        </div>
+
+        <div class="control-group">
+          <label><span>Vertical Stack Explode Factor</span><span id="cad-explode-val" class="val">0%</span></label>
+          <input id="cad-explode-slider" type="range" min="0" max="100" step="1" value="0" />
+        </div>
+      </div>
+
+      <div id="cad-view-renders" class="render-tabs hidden">
+        <figure class="render-thumb">
+          <img src="./cad/renders/top.png" alt="Top View" />
+          <figcaption>Top View (&Oslash;50 mm White Top Disc)</figcaption>
+        </figure>
+        <figure class="render-thumb">
+          <img src="./cad/renders/front.png" alt="Front View" />
+          <figcaption>Front View (13 mm Pocket &amp; Camera Port)</figcaption>
+        </figure>
+        <figure class="render-thumb">
+          <img src="./cad/renders/side.png" alt="Side View" />
+          <figcaption>Side View (55 mm Handle Clearance)</figcaption>
+        </figure>
+        <figure class="render-thumb">
+          <img src="./cad/renders/exploded.png" alt="Exploded View" />
+          <figcaption>Exploded Z-Stack Assembly</figcaption>
+        </figure>
+        <figure class="render-thumb">
+          <img src="./sim/outputs/layout_envelope_check.png" alt="Envelope Check" />
+          <figcaption>Layout Envelope &amp; Z-Stack Clearance</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5. ELECTRONICS & POWER TREE -->
+    <section id="electronics" class="lab-section">
+      <div class="sec-header">
+        <div>
+          <h2>5. Audited Wiring, Power Tree &amp; Current Budget</h2>
+          <p>
+            Exact 21-GPIO ESP32-WROOM-32 pinout preserved with boot-strapping safeguards (<code>GPIO23</code>
+            10 k&Omega; pull-down on <code>STBY</code>, ADC1 battery monitor on <code>GPIO33</code>, and 3.3 V
+            encoder pull-ups on input-only pins 34/35/36/39).
+          </p>
+        </div>
+        <div class="controls-row">
+          <a href="./electronics/schematic.pdf" class="btn" target="_blank">Open schematic.pdf</a>
+          <a href="./electronics/netlist.csv" class="btn" download>netlist.csv</a>
+          <a href="./docs/bom_inr.csv" class="btn" download>bom_inr.csv</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <img src="./electronics/schematic.svg" alt="Sutradhara-Bot Wiring Schematic & Power Tree" style="width:100%;border-radius:10px;background:#ffffff;" />
+      </div>
+    </section>
+
+    <!-- 6. IKS INTEGRATION & VERIFICATION MATRIX -->
+    <section id="iks" class="lab-section">
+      <div class="sec-header">
+        <div>
+          <h2>6. IKS <em>Yantra-Bīja</em> Framework &amp; Verification Status</h2>
+          <p>Strict scholarly separation between primary-source texts and modern engineering mapping.</p>
+        </div>
+        <div class="controls-row">
+          <a href="./docs/design_report.md" class="btn" target="_blank">design_report.md</a>
+          <a href="./docs/iks_chapter.md" class="btn" target="_blank">iks_chapter.md</a>
+          <a href="./docs/assembly_and_test_guide.md" class="btn" target="_blank">assembly_and_test_guide.md</a>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Attribution Boundary:</strong> <em>Samarāṅgaṇasūtradhāra</em> Ch. 31 (11th c. Bhoja) defines
+        <em>yantras</em> and the five elemental <em>bījas</em> (pṛthivī, ap, agni, vāyu, ākāśa). Multi-robot
+        <em>Vyūha</em> arrays (<em>Garuḍa, Kūrma, Cakra</em>) are from the separate classical Indian military
+        tradition (<em>Arthaśāstra</em> Book 10, <em>Mahābhārata</em> Bhīṣma/Droṇa Parvas).
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:1.2rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Yantra-Bīja</th>
+              <th>Stated in Samarāṅgaṇasūtradhāra Ch. 31</th>
+              <th>Our Modern Engineering Interpretation</th>
+              <th>Concrete Subsystem &amp; Verification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pṛthivī</strong> (Earth)</td>
+              <td>Solid materials (wood, metal, earth weights) forming rigid constraints</td>
+              <td>Load-bearing frame, linkages, protective shell</td>
+              <td>PETG <code>base_plate</code>, <code>shell</code> (&Oslash;170 mm), <code>snail_cam</code>, <code>rocker_arm</code>, M3 pillars</td>
+            </tr>
+            <tr>
+              <td><strong>Ap</strong> (Water)</td>
+              <td>Fluidic weight, hydraulic balance, smooth yielding flow</td>
+              <td>Mechanical &amp; electrical damping, ripple smoothing</td>
+              <td>TPU striker damper pad, omni rubber rollers, 470 &mu;F bulk cap + 100 nF motor snubbers</td>
+            </tr>
+            <tr>
+              <td><strong>Agni</strong> (Fire)</td>
+              <td>Thermal/energetic agent driving transformation</td>
+              <td>Electrochemical storage, buck regulation, MOSFET switching</td>
+              <td>2S 7.4 V LiPo, 5 A fuse, 5 V 3 A buck, 2&times; TB6612FNG (70% PWM cap)</td>
+            </tr>
+            <tr>
+              <td><strong>Vāyu</strong> (Air)</td>
+              <td>Pneumatic/kinetic motive force producing motion</td>
+              <td>3-DOF holonomic propulsion &amp; elastic potential release</td>
+              <td>3&times; N20 300 rpm omni motors + 150:1 kicker charging 3.2 N/mm spring (0.23 J)</td>
+            </tr>
+            <tr>
+              <td><strong>Ākāśa</strong> (Space)</td>
+              <td>All-pervading spatial medium (<em>āśraya</em>)</td>
+              <td>Optical perception, yaw space, wireless mesh</td>
+              <td>ESP-NOW 2.4 GHz <em>Vyūha</em> mesh, OpenMV H7 UART, IR break-beam, MPU6050 IMU</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Verification Tier</th>
+              <th>Check / Deliverable</th>
+              <th>Observed Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill ok">VERIFIED (CAD/Sim)</span></td>
+              <td><code>cad/verify_cad.py</code></td>
+              <td>&Oslash;170.88 mm, 151.0 mm H, 13.0 mm capture, 54.99 mm handle, 50.02 mm disc, 0.000 mm&sup3; overlap, all 16 parts &le;220&times;220 mm</td>
+            </tr>
+            <tr>
+              <td><span class="pill ok">VERIFIED (Kinematics)</span></td>
+              <td><code>sim/kicker_kinematics.py</code></td>
+              <td>60.97 N&middot;mm peak torque (&ge;2.09&times; margin), 22.03&deg; max pressure angle, 84.99&deg; min coupler transmission</td>
+            </tr>
+            <tr>
+              <td><span class="pill ok">VERIFIED (Firmware)</span></td>
+              <td><code>pio run -d firmware</code></td>
+              <td>espressif32@6.9.0 build clean: 0 errors/warnings (RAM 13.7%, Flash 59.5%)</td>
+            </tr>
+            <tr>
+              <td><span class="pill warn">ESTIMATED</span></td>
+              <td>Mass, ball speed, BOM &amp; runtime</td>
+              <td>470.6 g total mass, 2.48 m/s launch speed (e=0.72, 12% loss), ~48 min on 1000 mAh, &#8377;13,149 BOM</td>
+            </tr>
+            <tr>
+              <td><span class="pill alert">NEEDS PHYSICAL TEST</span></td>
+              <td>Bench &amp; field validation</td>
+              <td>Real golf-ball radar/high-speed check, carpet PID tuning, venue OpenMV LAB calibration, ESP-NOW field latency</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>Sutradhara-Bot Open Hardware &amp; Simulation Showcase</span>
+      <span>Verified CAD &middot; Kinematics &middot; Audited Firmware &middot; Vyuha Swarm</span>
+    </footer>
+  </main>
+
+  <script src="./web/sim_data.js"></script>
+  <script src="./web/app.js"></script>
+</body>
+</html>

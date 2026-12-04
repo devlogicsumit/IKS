@@ -1,0 +1,12 @@
+Subsystem,Rail,Rail_V,Idle_mA,Nominal_mA,Kicking_mA,WorstStall_mA,Notes
+ESP32-WROOM-32 DevKit (Wi-Fi/ESP-NOW TX),5V Buck,5.0,80,160,260,260,TX bursts up to 260 mA
+OpenMV Cam H7 (Vision Active),5V Buck,5.0,110,165,175,180,160-170 mA @ 3.3V internal LDO
+IR Break-Beam (Emitter + Receiver),5V Buck,5.0,20,22,22,25,Continuous 940 nm IR emitter
+MPU6050 GY-521 IMU,3V3 (via ESP32),3.3,4,4,4,5,Negligible
+3x N20 Hall Encoders,3V3 (via ESP32),3.3,15,18,18,25,5-8 mA per encoder
+3x N20 6V 300rpm Drive Motors (70% PWM),VM (7.4V nom),7.4,120,750,1200,2400,250 mA/motor cruise; 0.8 A/motor peak @70%
+1x N20 6V 150:1 Kicker Motor (70% PWM),VM (7.4V nom),7.4,0,180,900,1400,400 ms recharge pulse only
+TB6612FNG Quiescent + Divider + Pull-ups,3V3 / VM,3.3,5,8,10,12,Logic quiescent
+
+TOTAL_5V_RAIL_mA,5V Buck (3000 mA max),5.0,234,377,489,507,Max 495 mA << 3000 mA buck rating
+TOTAL_BATTERY_DRAW_mA,2S LiPo (5000 mA fuse),7.4,299.7,1219.5,2475.5,4189.3,Nominal ~1.25 A (~48 min on 1000mAh); Peak <4.2 A < 5A fuse
